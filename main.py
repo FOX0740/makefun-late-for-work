@@ -1,28 +1,31 @@
-"""One Line Only: The Late-for-Work Excuse — make.fun mini entry.
+"""Late-for-work excuse entry: one funny line.
 
-Writes the entry text to /output/entry.txt (MAKEFUN_OUTPUT_DIR).
-Deterministic, stdlib only.
+Writes the line to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR).
+Gate: UTF-8 text, 1 to 120 characters, not only whitespace.
 """
 
 import os
 
-TEXT = 'My alarm clock filed for early retirement this morning, and after last night, I honestly respect its decision.'
+TEXT = "My alarm clock filed for early retirement this morning, and after last night, I honestly respect its decision."
 
-
-# Gate for this mini: /output/entry.txt must be 1-120 UTF-8 characters.
 MAX_CHARS = 120
 
 
 def main():
-    if not 1 <= len(TEXT) <= MAX_CHARS or not TEXT.strip():
-        raise ValueError("entry text does not fit the 1-%d character gate" % MAX_CHARS)
+    if not TEXT.strip():
+        raise SystemExit("entry text is empty")
+    if len(TEXT) > MAX_CHARS:
+        raise SystemExit(f"entry is {len(TEXT)} chars, over the {MAX_CHARS} limit")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(TEXT)
-    # make.fun collects outputs as another user: leave it world-readable.
-    os.chmod(path, 0o644)
+    # Read-back verification: the file on disk must match exactly.
+    with open(out_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != TEXT:
+        raise SystemExit("read-back mismatch: entry.txt differs from TEXT")
 
 
 if __name__ == "__main__":
